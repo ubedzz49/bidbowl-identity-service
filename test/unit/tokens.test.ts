@@ -29,7 +29,7 @@ describe('CrazyGames verifier', () => {
   });
 
   const start = Date.now();
-  const harness = (gameId?: string) => {
+  const harness = (gameId = 'g1') => {
     const state = { key: first.publicKey, format: 'pkcs1' as 'pkcs1' | 'spki', fetches: 0, now: start, down: false };
     const fetcher = (async () => {
       state.fetches++;
@@ -60,6 +60,11 @@ describe('CrazyGames verifier', () => {
     const { verifier, state } = harness();
     state.format = 'spki';
     await expect(verifier.verify(await sign(first.privateKey))).resolves.toMatchObject({ userId: 'cg-1' });
+  });
+
+  it('refuses every token until this game has an id', async () => {
+    const verifier = new CrazyGamesVerifier({ fetch: async () => new Response('{}') });
+    await expect(verifier.verify(await sign(first.privateKey))).rejects.toMatchObject({ code: 'INVALID_TOKEN' });
   });
 
   it('refetches once when the key was rotated', async () => {

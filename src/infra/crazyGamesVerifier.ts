@@ -23,10 +23,12 @@ export class CrazyGamesVerifier implements Verifier {
   constructor(private readonly options: CrazyGamesOptions = {}) {}
 
   async verify(token: string): Promise<CrazyGamesIdentity> {
+    // without our own id, a token issued for any other game on the portal would pass
+    if (!this.options.gameId) throw invalid();
     const payload = await this.payload(token);
     const { userId, username, gameId } = payload;
     if (typeof userId !== 'string' || userId === '') throw invalid();
-    if (this.options.gameId && gameId !== this.options.gameId) throw invalid();
+    if (gameId !== this.options.gameId) throw invalid();
     return { userId, username: typeof username === 'string' ? username : undefined };
   }
 
